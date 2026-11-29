@@ -1,31 +1,108 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogo Interactivo</title>
-  <link rel="stylesheet" href="estilos.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAMING X | Sala Cyber, Torneos, Tienda & Streaming</title>
+  <link rel="stylesheet" href="estilos.css" />
 </head>
 <body>
 
-  <header class="encabezado">
-    <h1>Nuestro Catálogo</h1>
-    <p>Explora nuestros productos y contáctanos directo por WhatsApp</p>
+  <!-- Barra de navegación -->
+  <nav class="navbar">
+    <div class="logo">GAMING<span>X</span></div>
+    <ul class="nav-links">
+      <li><a href="#catalogo-seccion">Catálogo</a></li>
+      <li><a href="#sala-envivo">Sala & En Vivo</a></li>
+      <li><a href="#torneos-seccion">Torneos</a></li>
+      <li><a href="#tienda-seccion">Impresión & Luces</a></li>
+    </ul>
+    <a id="btn-nav-ws" href="#" target="_blank" class="btn-login">CONTACTO</a>
+  </nav>
+
+  <!-- Portada principal (Hero) -->
+  <header class="hero">
+    <div class="hero-glow glow-morado"></div>
+    <div class="hero-glow glow-cyan"></div>
+    <div class="hero-content">
+      <span class="badge-cyber">EXPERIENCIA CYBERNÉTICA EN VIVO</span>
+      <h1>VIRTUAL<br>REALMS</h1>
+      <p>Novedades gamer, sala de estrategias, torneos locales e internacionales, streaming en vivo, luces RGB e impresión de gran formato.</p>
+      <div class="hero-botones">
+        <a href="#catalogo-seccion" class="btn-primario">EXPLORAR AHORA</a>
+        <a href="#sala-envivo" class="btn-secundario">▶ VER SALA EN VIVO</a>
+      </div>
+    </div>
   </header>
 
-  <!-- Aquí app.js dibujará todas tus tarjetas automáticamente -->
-  <main id="vitrina" class="contenedor-vitrina"></main>
+  <!-- Sección 1: Categorías y Catálogo Dinámico -->
+  <section id="catalogo-seccion" class="contenedor">
+    <h2 class="titulo-seccion">EXPLORA EL UNIVERSO</h2>
+    <div class="filtros" id="filtros-bar">
+      <button class="filtro-btn activo" data-filtro="todos">Todo</button>
+      <button class="filtro-btn" data-filtro="juegos">Novedades & Juegos</button>
+      <button class="filtro-btn" data-filtro="sala">Planes & Sala</button>
+      <button class="filtro-btn" data-filtro="torneos">Torneos & Concursos</button>
+      <button class="filtro-btn" data-filtro="tienda">Luces, Impresión & Diseño</button>
+    </div>
 
-  <!-- Ventana emergente (Modal) para reproducir los videos -->
-  <div id="modal-video" class="modal" onclick="cerrarVideo(event)">
+    <!-- Tarjetas cargadas automáticamente desde datos.js -->
+    <div id="grid-catalogo" class="grid-cards"></div>
+  </section>
+
+  <!-- Sección 2: Sala de Estrategia & Streamer en Vivo -->
+  <section id="sala-envivo" class="contenedor seccion-envivo">
+    <div class="envivo-grid">
+      <div class="envivo-info">
+        <span class="tag-live">● STREAMING & SALA DIRECTA</span>
+        <h2>SALA DE ESTRATEGIA & STREAM EN VIVO</h2>
+        <p>Conéctate a nuestras transmisiones en directo, reserva puestos de alto rendimiento o arma tu escuadra para retos y concursos especiales.</p>
+        <ul class="lista-cyber">
+          <li>⚡ Consolas Next-Gen, PCs y pantallas QLED</li>
+          <li>🎙️ Cabina de streaming y transmisión en vivo</li>
+          <li>🏆 Retos presenciales, rankings y concursos semanales</li>
+        </ul>
+        <div class="acciones-envivo">
+          <a id="btn-reservar-sala" href="#" target="_blank" class="btn-primario">RESERVAR PUESTO</a>
+          <a id="btn-ver-canal" href="#" target="_blank" class="btn-secundario">IR AL DIRECTO</a>
+        </div>
+      </div>
+
+      <div class="envivo-media">
+        <div class="marco-cyber">
+          <img id="img-sala-destacada" src="img/sala-cyber.jpg" alt="Sala Gamer Cyber" onerror="this.style.display='none'">
+          <div class="overlay-stream">
+            <span>SALA PRINCIPAL • MODO TORNEO</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sección 3: Torneos Locales e Internacionales -->
+  <section id="torneos-seccion" class="contenedor">
+    <h2 class="titulo-seccion">TORNEOS, CONCURSOS & PLANES</h2>
+    <div id="grid-torneos" class="grid-cards"></div>
+  </section>
+
+  <!-- Sección 4: Tienda, Luces, Impresión Gran Formato y Diseño Gráfico -->
+  <section id="tienda-seccion" class="contenedor">
+    <h2 class="titulo-seccion">TIENDA, LUCES & GRAN FORMATO</h2>
+    <div id="grid-tienda" class="grid-cards"></div>
+  </section>
+
+  <!-- Modal para reproducir tráilers o clips -->
+  <div id="modal-video" class="modal">
     <div class="modal-contenido">
-      <span class="cerrar-modal" onclick="cerrarVideo(event, true)">&times;</span>
-      <h3 id="modal-titulo"></h3>
-      <video id="reproductor-video" controls width="100%"></video>
+      <span id="cerrar-modal" class="cerrar">&times;</span>
+      <video id="reproductor" controls></video>
     </div>
   </div>
 
-  <!-- El orden es vital: primero los datos, luego la lógica -->
+  <footer class="footer">
+    <p>GAMING X • Todo en Juegos, Sala Cyber, Torneos & Diseño Gráfico</p>
+  </footer>
+
   <script src="datos.js"></script>
   <script src="app.js"></script>
 </body>
