@@ -1,67 +1,95 @@
-const vitrina = document.getElementById("vitrina");
+const gridCatalogo = document.getElementById("grid-catalogo");
+const gridTorneos = document.getElementById("grid-torneos");
+const gridTienda = document.getElementById("grid-tienda");
+const botonesFiltro = document.querySelectorAll(".filtro-btn");
 
-// 1. Generar las tarjetas dinámicamente
-CATALOGO_VARIABLES.forEach(item => {
-  const mensajeWa = encodeURIComponent(`Hola, me interesa el artículo ${item.titulo} (${item.id})`);
-  const urlWa = `https://wa.me/${MI_MARCA.whatsapp}?text=${mensajeWa}`;
+const modal = document.getElementById("modal-video");
+const reproductor = document.getElementById("reproductor");
+const btnCerrar = document.getElementById("cerrar-modal");
 
-  const tarjeta = document.createElement("article");
-  tarjeta.className = "tarjeta-ficha animar-entrada";
-  tarjeta.style.borderLeftColor = item.colorAcento;
+// Configurar enlaces directos globales
+const msgGeneral = encodeURIComponent("Hola Gaming X, quiero información sobre sus juegos, sala y servicios.");
+document.getElementById("btn-nav-ws").href = `https://wa.me/${CONFIG.telefonoWhatsApp}?text=${msgGeneral}`;
 
-  tarjeta.innerHTML = `
-    <div>
-      <img src="${item.imagen}" alt="${item.titulo}" class="ficha-imagen" onerror="this.src='https://placeholder.com'">
-      <div class="ficha-cuerpo">
-        <span class="ficha-codigo">${item.id} • ${item.subtitulo}</span>
-        <h2 class="ficha-titulo">${item.titulo}</h2>
-        <div class="ficha-calificacion">${item.calificacion}</div>
-        <p class="ficha-desc">${item.descripcion}</p>
-        <div class="ficha-datos-tecnicos">
-          <strong>⏳ Vida útil:</strong> ${item.vidaUtil}<br>
-          <strong>✅ Facilidades:</strong> ${item.aliados.join(" • ")}
+const msgSala = encodeURIComponent("Hola Gaming X, quiero reservar un puesto en la Sala de Videojuegos / Estrategia.");
+document.getElementById("btn-reservar-sala").href = `https://wa.me/${CONFIG.telefonoWhatsApp}?text=${msgSala}`;
+document.getElementById("btn-ver-canal").href = CONFIG.enlaceStreamEnVivo;
+
+// Crear HTML de una tarjeta
+function crearTarjetaHTML(item) {
+  const mensaje = encodeURIComponent(
+    `Hola Gaming X, me interesa: ${item.titulo} (${item.etiqueta}) - ${item.precio}`
+  );
+  const urlWs = `https://wa.me/${CONFIG.telefonoWhatsApp}?text=${mensaje}`;
+
+  const btnVideo = item.video
+    ? `<button class="btn-card btn-trailer" onclick="abrirVideo('${item.video}')">▶ Tráiler</button>`
+    : "";
+
+  return `
+    <article class="card-cyber">
+      <div class="card-img-wrap">
+        <img src="${item.imagen}" alt="${item.titulo}" loading="lazy" onerror="this.src='https://placehold.co/600x400/1b1138/00f0ff?text=${encodeURIComponent(item.etiqueta)}'">
+        <span class="card-etiqueta">${item.etiqueta}</span>
+      </div>
+      <div class="card-body">
+        <h3>${item.titulo}</h3>
+        <p class="card-desc">${item.descripcion}</p>
+        <p class="card-precio">${item.precio}</p>
+        <div class="card-acciones">
+          ${btnVideo}
+          <a href="${urlWs}" target="_blank" class="btn-card btn-pedir">${item.textoBoton}</a>
         </div>
       </div>
-    </div>
-    <div class="ficha-cuerpo" style="padding-top: 0;">
-      <div class="ficha-acciones">
-        <button class="btn btn-video" onclick="abrirVideo('${item.titulo}', '${item.video}')">▶ Ver Video</button>
-        <a href="${urlWa}" target="_blank" class="btn btn-pedir">Pedir / Consultar</a>
-      </div>
-    </div>
+    </article>
   `;
+}
 
-  vitrina.appendChild(tarjeta);
+// Renderizar catálogo principal con filtro
+function renderizarCatalogo(filtro = "todos") {
+  const filtrados = filtro === "todos"
+    ? CATALOGO_DATA
+    : CATALOGO_DATA.filter(item => item.modulo === filtro);
+
+  gridCatalogo.innerHTML = filtrados.map(crearTarjetaHTML).join("");
+}
+
+// Renderizar secciones fijas inferiores
+function renderizarSeccionesFijas() {
+  const torneos = CATALOGO_DATA.filter(item => item.modulo === "torneos");
+  const tienda = CATALOGO_DATA.filter(item => item.modulo === "tienda");
+
+  gridTorneos.innerHTML = torneos.map(crearTarjetaHTML).join("");
+  gridTienda.innerHTML = tienda.map(crearTarjetaHTML).join("");
+}
+
+// Eventos de filtros
+botonesFiltro.forEach(boton => {
+  boton.addEventListener("click", () => {
+    botonesFiltro.forEach(b => b.classList.remove("activo"));
+    boton.classList.add("activo");
+    renderizarCatalogo(boton.dataset.filtro);
+  });
 });
 
-// 2. Animación según dónde estés en la pantalla (Scroll Reveal)
-const observador = new IntersectionObserver((entradas) => {
-  entradas.forEach(entrada => {
-    if (entrada.isIntersecting) {
-      entrada.target.classList.add("visible");
-    }
-  });
-}, { threshold: 0.15 });
-
-document.querySelectorAll(".animar-entrada").forEach(el => observador.observe(el));
-
-// 3. Funciones para abrir y cerrar el modal de video
-function abrirVideo(titulo, rutaVideo) {
-  const modal = document.getElementById("modal-video");
-  const reproductor = document.getElementById("reproductor-video");
-  document.getElementById("modal-titulo").textContent = titulo;
-  
-  reproductor.src = rutaVideo;
+// Control modal de video
+function abrirVideo(ruta) {
+  reproductor.src = ruta;
   modal.style.display = "flex";
   reproductor.play();
 }
 
-function cerrarVideo(evento, forzar = false) {
-  if (forzar || evento.target.id === "modal-video") {
-    const modal = document.getElementById("modal-video");
-    const reproductor = document.getElementById("reproductor-video");
-    reproductor.pause();
-    reproductor.src = "";
-    modal.style.display = "none";
-  }
+function cerrarModal() {
+  reproductor.pause();
+  reproductor.src = "";
+  modal.style.display = "none";
 }
+
+btnCerrar.addEventListener("click", cerrarModal);
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) cerrarModal();
+});
+
+// Inicializar plataforma
+renderizarCatalogo("todos");
+renderizarSeccionesFijas();
